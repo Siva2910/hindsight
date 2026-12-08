@@ -5,14 +5,26 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: decision-memory
+      title: Hindsight
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  trigger:
+    - key: issue-created-trigger
+      function: on-issue-created
+      events:
+        - avi:jira:created:issue
   function:
     - key: resolver
       handler: index.handler
+    - key: on-issue-created
+      handler: trigger.run
 resources:
   - key: main
     path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
 app:
   runtime:
     name: nodejs24.x
