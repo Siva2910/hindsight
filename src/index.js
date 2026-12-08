@@ -12,6 +12,20 @@ resolver.define('getDecisions', async () => {
   return res.results.map(r => r.value).sort((a, b) => b.id - a.id);
 });
 
+resolver.define('getStats', async () => {
+  const s = (await kvs.get('stats').catch(() => undefined)) || { tickets: 0, warnings: 0, byDecision: {} };
+  const res = await listAll();
+  const decisions = res.results.map(r => r.value);
+  let top = null;
+  Object.entries(s.byDecision || {}).forEach(([id, count]) => {
+    if (!top || count > top.count) {
+      const d = decisions.find(x => String(x.id) === String(id));
+      if (d) top = { title: d.title, count };
+    }
+  });
+  return { tickets: s.tickets || 0, warnings: s.warnings || 0, decisions: decisions.length, top };
+});
+
 resolver.define('addDecision', async ({ payload }) => {
   const res = await listAll();
   const id = Math.max(0, ...res.results.map(r => r.value.id)) + 1;
